@@ -5,9 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 
-class User extends Model 
+class User extends Model
 {
-    protected $fillable = 'users';
+    protected $table = 'users';
     protected $fillable = ['name', 'email', 'password'];
     protected $hidden = ['password'];
     public $timestamps = false;

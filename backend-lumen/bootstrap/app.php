@@ -15,13 +15,35 @@ $app->withEloquent();
 
 $app->configure('database');
 
+/**
+ * Bind the kernels so Artisan works.
+ */
+$app->singleton(
+    Illuminate\Contracts\Debug\ExceptionHandler::class,
+    App\Exceptions\Handler::class
+);
+
+$app->singleton(
+    Illuminate\Contracts\Console\Kernel::class,
+    App\Console\Kernel::class
+);
+
+/**
+ * Providers we need.
+ */
+$app->register(Illuminate\Database\MigrationServiceProvider::class);
 $app->register(Illuminate\Redis\RedisServiceProvider::class);
 
-// Auth middleware (we'll add the class next)
+/**
+ * Route middleware (JWT).
+ */
 $app->routeMiddleware([
     'auth' => App\Http\Middleware\JwtMiddleware::class,
 ]);
 
+/**
+ * Routes.
+ */
 $app->router->group([
     'namespace' => 'App\Http\Controllers',
 ], function ($router) {

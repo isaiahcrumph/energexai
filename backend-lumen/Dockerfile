@@ -1,16 +1,19 @@
 FROM php:8.2-cli
 
-# Install PHP extensions
-RUN docker-php-ext-install pdo pdo_mysql
+# System packages needed by Composer for installs
+RUN apt-get update && apt-get install -y \
+    git unzip libzip-dev \
+    && docker-php-ext-install pdo pdo_mysql zip \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install Composer
+# Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
 COPY . .
 
-# Install PHP deps
-RUN composer install --prefer-dist
+# Install PHP deps (non-interactive)
+RUN composer install --prefer-dist --no-interaction
 
-# Start Lumen via PHP’s built-in server
+# Start Lumen
 CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]

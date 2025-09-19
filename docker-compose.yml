@@ -14,20 +14,11 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test:
-        [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "127.0.0.1",
-          "-u",
-          "root",
-          "-prootsecret",
-        ]
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -prootsecret || exit 1"]
       interval: 5s
-      timeout: 3s
-      retries: 30
+      timeout: 5s
+      retries: 60
+      start_period: 40s
 
   redis:
     image: redis:7
@@ -51,32 +42,32 @@ services:
     volumes:
       - ./backend-lumen:/var/www
 
-  cache:
-    build: ./cache-node
-    container_name: energex_cache
-    env_file:
-      - ./cache-node/.env
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    ports:
-      - "4000:4000"
-    volumes:
-      - ./cache-node:/app
+  # cache:
+  #   build: ./cache-node
+  #   container_name: energex_cache
+  #   env_file:
+  #     - ./cache-node/.env
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_started
+  #   ports:
+  #     - "4000:4000"
+  #   volumes:
+  #     - ./cache-node:/app
 
-  frontend:
-    build: ./frontend
-    container_name: energex_frontend
-    env_file:
-      - ./frontend/.env
-    depends_on:
-      - api
-    ports:
-      - "5173:5173"
-    volumes:
-      - ./frontend:/app
+  # frontend:
+  #   build: ./frontend
+  #   container_name: energex_frontend
+  #   env_file:
+  #     - ./frontend/.env
+  #   depends_on:
+  #     - api
+  #   ports:
+  #     - "5173:5173"
+  #   volumes:
+  #     - ./frontend:/app
 
 volumes:
   mysql_data:
