@@ -42,32 +42,31 @@ services:
     volumes:
       - ./backend-lumen:/var/www
 
-  # cache:
-  #   build: ./cache-node
-  #   container_name: energex_cache
-  #   env_file:
-  #     - ./cache-node/.env
-  #   depends_on:
-  #     mysql:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_started
-  #   ports:
-  #     - "4000:4000"
-  #   volumes:
-  #     - ./cache-node:/app
+  cache:
+    build: ./cache-node
+    container_name: energex_cache
+    env_file:
+      - ./cache-node/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "4000:4000"
 
-  # frontend:
-  #   build: ./frontend
-  #   container_name: energex_frontend
-  #   env_file:
-  #     - ./frontend/.env
-  #   depends_on:
-  #     - api
-  #   ports:
-  #     - "5173:5173"
-  #   volumes:
-  #     - ./frontend:/app
+
+  frontend:
+    build: ./frontend
+    container_name: energex_frontend
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - api
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
 
 volumes:
   mysql_data:
